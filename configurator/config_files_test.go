@@ -201,3 +201,43 @@ func TestLoadDefaultsProfileSelection(t *testing.T) {
 	assert.Equal(t, "AKother", c.Credentials.KeyID)
 	assert.Equal(t, "other-region", c.Region)
 }
+
+func TestListProfiles(t *testing.T) {
+	t.Run("sorted by name, region carried alongside", func(t *testing.T) {
+		f, err := parseSettings(`
+profiles:
+  zeta:    {region: us-west-2}
+  alpha:   {region: ljnyc}
+  noregion: {}
+`)
+		require.NoError(t, err)
+		got := f.ListProfiles()
+		require.Equal(t, []Profile{
+			{Name: "alpha", Region: "ljnyc"},
+			{Name: "noregion", Region: ""},
+			{Name: "zeta", Region: "us-west-2"},
+		}, got)
+	})
+
+	// ⚠️ The empty result is the case a UI gets wrong. It does NOT mean "no
+	// profiles": ResolveProfile still answers DefaultProfile and the process
+	// signs as it, so a picker that renders this literally shows nothing while
+	// the app is using "default".
+	t.Run("no file means no entries, but the process still uses default", func(t *testing.T) {
+		f, err := parseSettings("")
+		require.NoError(t, err)
+		require.Empty(t, f.ListProfiles())
+		require.Equal(t, DefaultProfile, ResolveProfile(""))
+	})
+
+	t.Run("nil receiver, like its neighbours", func(t *testing.T) {
+		var f *SettingsFile
+		require.Nil(t, f.ListProfiles())
+		require.Equal(t, "", f.Region("default"))
+	})
+
+	t.Run("a nil profile entry does not panic", func(t *testing.T) {
+		f := &SettingsFile{Profiles: map[string]*ProfileSettings{"broken": nil}}
+		require.Equal(t, []Profile{{Name: "broken"}}, f.ListProfiles())
+	})
+}

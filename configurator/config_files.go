@@ -3,6 +3,7 @@ package configurator
 import (
 	"fmt"
 	"os"
+	"sort"
 
 	"gopkg.in/yaml.v3"
 )
@@ -90,6 +91,45 @@ func (f *SettingsFile) Region(profile string) string {
 		return ""
 	}
 	return p.Region
+}
+
+// Profile is one named profile as it appears in settings.yml.
+type Profile struct {
+	// Name is the key under `profiles:`.
+	Name string
+	// Region is the profile's configured region, or "" when it sets none.
+	Region string
+}
+
+// ListProfiles returns every profile configured in the file, sorted by name.
+//
+// Named ListProfiles rather than Profiles because SettingsFile.Profiles is
+// already the underlying map field, and Go forbids a method sharing a field's
+// name.
+//
+// ⚠️ AN EMPTY RESULT DOES NOT MEAN "no profiles". It means none are written
+// down, and a caller in that state is still signing as DefaultProfile, because
+// ResolveProfile falls back to it and LoadSettingsFile treats a missing file as
+// empty rather than as an error. A UI listing profiles must therefore union
+// this with DefaultProfile before rendering, or a machine with no settings.yml
+// shows an empty picker while the process is quite happily using "default".
+//
+// Sorted because Go map iteration is randomised: an unsorted result reorders a
+// picker between launches and reads as a bug.
+func (f *SettingsFile) ListProfiles() []Profile {
+	if f == nil {
+		return nil
+	}
+	out := make([]Profile, 0, len(f.Profiles))
+	for name, p := range f.Profiles {
+		region := ""
+		if p != nil {
+			region = p.Region
+		}
+		out = append(out, Profile{Name: name, Region: region})
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
+	return out
 }
 
 // EndpointOverride returns the endpoint URL override configured for the given
