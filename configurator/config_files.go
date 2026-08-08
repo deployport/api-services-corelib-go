@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"sort"
+	"time"
 
 	"gopkg.in/yaml.v3"
 )
@@ -24,12 +25,34 @@ const (
 type AccountCredentials struct {
 	AccessKeyID     string `yaml:"accessKeyID" json:"accessKeyID"`
 	SecretAccessKey string `yaml:"secretAccessKey" json:"secretAccessKey"`
+	// ExpiresAt is when the credential stops working. Nil means PERMANENT,
+	// which is the documented meaning of an absent expiry, so a credential
+	// stored before this field existed keeps working untouched. The CLI writes
+	// it and uses it to warn before a credential dies.
+	ExpiresAt *time.Time `yaml:"expiresAt,omitempty" json:"expiresAt,omitempty"`
+
+	// Extra carries every key this struct does not model, so a read-modify-write
+	// round trip preserves them.
+	//
+	// ⚠️ THIS IS NOT DEFENSIVE PROGRAMMING, IT IS A FIX FOR A MEASURED BUG.
+	// SetAccountCredentials re-reads the whole file and writes it back, so any
+	// field absent from these structs was silently deleted from EVERY profile,
+	// including ones the caller never named. Found 2026-08-07 the same hour the
+	// writer was added: a desktop sign-in erased `expiresAt` for every profile
+	// and with it the CLI's expiry warning.
+	//
+	// ⚠️ Modelling `expiresAt` alone would have fixed one field and left the
+	// class. The next field anyone adds to the CLI would be eaten the same way,
+	// and nothing would fail: the data simply stops being there.
+	Extra map[string]any `yaml:",inline" json:"-"`
 }
 
 // ProfileCredentials holds the credentials for a single profile.
 type ProfileCredentials struct {
 	Global  *AccountCredentials `yaml:"global,omitempty"`
 	Current *AccountCredentials `yaml:"current,omitempty"`
+	// Unmodelled slots survive a round trip. Same reason as AccountCredentials.Extra.
+	Extra map[string]any `yaml:",inline" json:"-"`
 }
 
 // CredentialsFile is the parsed shape of $HOME/.deployport/credentials.yml.
