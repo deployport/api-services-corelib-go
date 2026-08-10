@@ -7,150 +7,150 @@ import (
 	clientruntime "go.deployport.com/specular-runtime/client"
 )
 
-// NewAccessDeniedProblem creates a new AccessDeniedProblem
-func NewAccessDeniedProblem() *AccessDeniedProblem {
-	s := &AccessDeniedProblem{}
+// NewAccessDeniedError creates a new AccessDeniedError
+func NewAccessDeniedError() *AccessDeniedError {
+	s := &AccessDeniedError{}
 	s.InitializeDefaults()
 	return s
 }
 
-// AccessDeniedProblem struct
-type AccessDeniedProblem struct {
+// AccessDeniedError struct
+type AccessDeniedError struct {
 	Message string `json:"message,omitempty" yaml:"message,omitempty"`
 }
 
 // Error implements the error interface
-func (e *AccessDeniedProblem) Error() string {
+func (e *AccessDeniedError) Error() string {
 	return e.GetMessage()
 }
 
-// Is indicates whether the given error chain contains an error of type [AccessDeniedProblem]
-func (e *AccessDeniedProblem) Is(err error) bool {
-	_, ok := err.(*AccessDeniedProblem)
+// Is indicates whether the given error chain contains an error of type [AccessDeniedError]
+func (e *AccessDeniedError) Is(err error) bool {
+	_, ok := err.(*AccessDeniedError)
 	return ok
 }
 
-// IsAccessDeniedProblem indicates whether the given error chain contains an error of type [AccessDeniedProblem]
-func IsAccessDeniedProblem(err error) bool {
-	return errors.Is(err, &AccessDeniedProblem{})
+// IsAccessDeniedError indicates whether the given error chain contains an error of type [AccessDeniedError]
+func IsAccessDeniedError(err error) bool {
+	return errors.Is(err, &AccessDeniedError{})
 }
 
 // GetMessage returns the value for the field message
-func (e *AccessDeniedProblem) GetMessage() string {
+func (e *AccessDeniedError) GetMessage() string {
 	return e.Message
 }
 
 // SetMessage sets the value for the field message
-func (e *AccessDeniedProblem) SetMessage(message string) {
+func (e *AccessDeniedError) SetMessage(message string) {
 	e.Message = message
 }
 
 // StructPath returns StructPath
-func (e *AccessDeniedProblem) StructPath() clientruntime.StructPath {
-	return *localSpecularMeta.structPathAccessDeniedProblem.Path()
+func (e *AccessDeniedError) StructPath() clientruntime.StructPath {
+	return *localSpecularMeta.structPathAccessDeniedError.Path()
 }
 
 // InitializeDefaults initializes the default values in the struct
-func (e *AccessDeniedProblem) InitializeDefaults() {
+func (e *AccessDeniedError) InitializeDefaults() {
 }
 
-// accessDeniedProblemAlias is defined to help pre and post JSON marshaling without recursive loops
-type accessDeniedProblemAlias AccessDeniedProblem
+// accessDeniedErrorAlias is defined to help pre and post JSON marshaling without recursive loops
+type accessDeniedErrorAlias AccessDeniedError
 
 // UnmarshalJSON implements json.Unmarshaler
-func (e *AccessDeniedProblem) UnmarshalJSON(data []byte) error {
-	var alias accessDeniedProblemAlias
+func (e *AccessDeniedError) UnmarshalJSON(data []byte) error {
+	var alias accessDeniedErrorAlias
 	if err := json.Unmarshal(data, &alias); err != nil {
 		return err
 	}
-	((*AccessDeniedProblem)(&alias)).InitializeDefaults()
-	*e = AccessDeniedProblem(alias)
+	((*AccessDeniedError)(&alias)).InitializeDefaults()
+	*e = AccessDeniedError(alias)
 	return nil
 }
 
 // MarshalJSON implements json.Marshaler
-func (e AccessDeniedProblem) MarshalJSON() ([]byte, error) {
-	alias := accessDeniedProblemAlias(e)
+func (e AccessDeniedError) MarshalJSON() ([]byte, error) {
+	alias := accessDeniedErrorAlias(e)
 	return json.Marshal(alias)
 }
 
-// NewForbiddenProblem creates a new ForbiddenProblem
-func NewForbiddenProblem() *ForbiddenProblem {
-	s := &ForbiddenProblem{}
+// NewForbiddenError creates a new ForbiddenError
+func NewForbiddenError() *ForbiddenError {
+	s := &ForbiddenError{}
 	s.InitializeDefaults()
 	return s
 }
 
-// ForbiddenProblem struct
-type ForbiddenProblem struct {
+// ForbiddenError struct
+type ForbiddenError struct {
 	Message string `json:"message,omitempty" yaml:"message,omitempty"`
 }
 
 // Error implements the error interface
-func (e *ForbiddenProblem) Error() string {
+func (e *ForbiddenError) Error() string {
 	return e.GetMessage()
 }
 
-// Is indicates whether the given error chain contains an error of type [ForbiddenProblem]
-func (e *ForbiddenProblem) Is(err error) bool {
-	_, ok := err.(*ForbiddenProblem)
+// Is indicates whether the given error chain contains an error of type [ForbiddenError]
+func (e *ForbiddenError) Is(err error) bool {
+	_, ok := err.(*ForbiddenError)
 	return ok
 }
 
-// IsForbiddenProblem indicates whether the given error chain contains an error of type [ForbiddenProblem]
-func IsForbiddenProblem(err error) bool {
-	return errors.Is(err, &ForbiddenProblem{})
+// IsForbiddenError indicates whether the given error chain contains an error of type [ForbiddenError]
+func IsForbiddenError(err error) bool {
+	return errors.Is(err, &ForbiddenError{})
 }
 
 // GetMessage returns the value for the field message
-func (e *ForbiddenProblem) GetMessage() string {
+func (e *ForbiddenError) GetMessage() string {
 	return e.Message
 }
 
 // SetMessage sets the value for the field message
-func (e *ForbiddenProblem) SetMessage(message string) {
+func (e *ForbiddenError) SetMessage(message string) {
 	e.Message = message
 }
 
 // StructPath returns StructPath
-func (e *ForbiddenProblem) StructPath() clientruntime.StructPath {
-	return *localSpecularMeta.structPathForbiddenProblem.Path()
+func (e *ForbiddenError) StructPath() clientruntime.StructPath {
+	return *localSpecularMeta.structPathForbiddenError.Path()
 }
 
 // InitializeDefaults initializes the default values in the struct
-func (e *ForbiddenProblem) InitializeDefaults() {
+func (e *ForbiddenError) InitializeDefaults() {
 }
 
-// forbiddenProblemAlias is defined to help pre and post JSON marshaling without recursive loops
-type forbiddenProblemAlias ForbiddenProblem
+// forbiddenErrorAlias is defined to help pre and post JSON marshaling without recursive loops
+type forbiddenErrorAlias ForbiddenError
 
 // UnmarshalJSON implements json.Unmarshaler
-func (e *ForbiddenProblem) UnmarshalJSON(data []byte) error {
-	var alias forbiddenProblemAlias
+func (e *ForbiddenError) UnmarshalJSON(data []byte) error {
+	var alias forbiddenErrorAlias
 	if err := json.Unmarshal(data, &alias); err != nil {
 		return err
 	}
-	((*ForbiddenProblem)(&alias)).InitializeDefaults()
-	*e = ForbiddenProblem(alias)
+	((*ForbiddenError)(&alias)).InitializeDefaults()
+	*e = ForbiddenError(alias)
 	return nil
 }
 
 // MarshalJSON implements json.Marshaler
-func (e ForbiddenProblem) MarshalJSON() ([]byte, error) {
-	alias := forbiddenProblemAlias(e)
+func (e ForbiddenError) MarshalJSON() ([]byte, error) {
+	alias := forbiddenErrorAlias(e)
 	return json.Marshal(alias)
 }
 
-// NewProblemAction creates a new ProblemAction
-func NewProblemAction() *ProblemAction {
-	s := &ProblemAction{}
+// NewErrorAction creates a new ErrorAction
+func NewErrorAction() *ErrorAction {
+	s := &ErrorAction{}
 	s.InitializeDefaults()
 	return s
 }
 
-// ProblemAction - A localized call-to-action surfaced alongside a problem. Title and URL
+// ErrorAction - A localized call-to-action surfaced alongside a problem. Title and URL
 // are already resolved to a specific locale; clients render them as-is.
-type ProblemAction struct {
+type ErrorAction struct {
 	// Optional stable identifier. Clients can key on it to apply custom
 	// presentation (icon, ordering) per well-known action.
 	Id string `json:"id,omitempty" yaml:"id,omitempty"`
@@ -162,243 +162,243 @@ type ProblemAction struct {
 }
 
 // GetId returns the value for the field id
-func (e *ProblemAction) GetId() string {
+func (e *ErrorAction) GetId() string {
 	return e.Id
 }
 
 // SetId sets the value for the field id
-func (e *ProblemAction) SetId(id string) {
+func (e *ErrorAction) SetId(id string) {
 	e.Id = id
 }
 
 // GetLocale returns the value for the field locale
-func (e *ProblemAction) GetLocale() *string {
+func (e *ErrorAction) GetLocale() *string {
 	return e.Locale
 }
 
 // SetLocale sets the value for the field locale
-func (e *ProblemAction) SetLocale(locale *string) {
+func (e *ErrorAction) SetLocale(locale *string) {
 	e.Locale = locale
 }
 
 // GetTitle returns the value for the field title
-func (e *ProblemAction) GetTitle() string {
+func (e *ErrorAction) GetTitle() string {
 	return e.Title
 }
 
 // SetTitle sets the value for the field title
-func (e *ProblemAction) SetTitle(title string) {
+func (e *ErrorAction) SetTitle(title string) {
 	e.Title = title
 }
 
 // GetUrl returns the value for the field url
-func (e *ProblemAction) GetUrl() *string {
+func (e *ErrorAction) GetUrl() *string {
 	return e.Url
 }
 
 // SetUrl sets the value for the field url
-func (e *ProblemAction) SetUrl(url *string) {
+func (e *ErrorAction) SetUrl(url *string) {
 	e.Url = url
 }
 
 // StructPath returns StructPath
-func (e *ProblemAction) StructPath() clientruntime.StructPath {
-	return *localSpecularMeta.structPathProblemAction.Path()
+func (e *ErrorAction) StructPath() clientruntime.StructPath {
+	return *localSpecularMeta.structPathErrorAction.Path()
 }
 
 // InitializeDefaults initializes the default values in the struct
-func (e *ProblemAction) InitializeDefaults() {
+func (e *ErrorAction) InitializeDefaults() {
 }
 
-// problemActionAlias is defined to help pre and post JSON marshaling without recursive loops
-type problemActionAlias ProblemAction
+// errorActionAlias is defined to help pre and post JSON marshaling without recursive loops
+type errorActionAlias ErrorAction
 
 // UnmarshalJSON implements json.Unmarshaler
-func (e *ProblemAction) UnmarshalJSON(data []byte) error {
-	var alias problemActionAlias
+func (e *ErrorAction) UnmarshalJSON(data []byte) error {
+	var alias errorActionAlias
 	if err := json.Unmarshal(data, &alias); err != nil {
 		return err
 	}
-	((*ProblemAction)(&alias)).InitializeDefaults()
-	*e = ProblemAction(alias)
+	((*ErrorAction)(&alias)).InitializeDefaults()
+	*e = ErrorAction(alias)
 	return nil
 }
 
 // MarshalJSON implements json.Marshaler
-func (e ProblemAction) MarshalJSON() ([]byte, error) {
-	alias := problemActionAlias(e)
+func (e ErrorAction) MarshalJSON() ([]byte, error) {
+	alias := errorActionAlias(e)
 	return json.Marshal(alias)
 }
 
-// NewThrottledProblem creates a new ThrottledProblem
-func NewThrottledProblem() *ThrottledProblem {
-	s := &ThrottledProblem{}
+// NewThrottledError creates a new ThrottledError
+func NewThrottledError() *ThrottledError {
+	s := &ThrottledError{}
 	s.InitializeDefaults()
 	return s
 }
 
-// ThrottledProblem - Raised when the caller is being throttled and should retry later.
-type ThrottledProblem struct {
+// ThrottledError - Raised when the caller is being throttled and should retry later.
+type ThrottledError struct {
 	// Optional calls-to-action to help the caller (e.g. support, upgrade,
 	// docs links), ordered most-specific first. Empty when none apply.
-	Actions []*ProblemAction `json:"actions,omitempty" yaml:"actions,omitempty"`
-	Message string           `json:"message,omitempty" yaml:"message,omitempty"`
+	Actions []*ErrorAction `json:"actions,omitempty" yaml:"actions,omitempty"`
+	Message string         `json:"message,omitempty" yaml:"message,omitempty"`
 	// Milliseconds the caller should wait before retrying.
 	RetryAfterMs *int64 `json:"retryAfterMs,omitempty" yaml:"retryAfterMs,omitempty"`
 }
 
 // Error implements the error interface
-func (e *ThrottledProblem) Error() string {
+func (e *ThrottledError) Error() string {
 	return e.GetMessage()
 }
 
-// Is indicates whether the given error chain contains an error of type [ThrottledProblem]
-func (e *ThrottledProblem) Is(err error) bool {
-	_, ok := err.(*ThrottledProblem)
+// Is indicates whether the given error chain contains an error of type [ThrottledError]
+func (e *ThrottledError) Is(err error) bool {
+	_, ok := err.(*ThrottledError)
 	return ok
 }
 
-// IsThrottledProblem indicates whether the given error chain contains an error of type [ThrottledProblem]
-func IsThrottledProblem(err error) bool {
-	return errors.Is(err, &ThrottledProblem{})
+// IsThrottledError indicates whether the given error chain contains an error of type [ThrottledError]
+func IsThrottledError(err error) bool {
+	return errors.Is(err, &ThrottledError{})
 }
 
 // GetActions returns the value for the field actions
-func (e *ThrottledProblem) GetActions() []*ProblemAction {
+func (e *ThrottledError) GetActions() []*ErrorAction {
 	return e.Actions
 }
 
 // SetActions sets the value for the field actions
-func (e *ThrottledProblem) SetActions(actions []*ProblemAction) {
+func (e *ThrottledError) SetActions(actions []*ErrorAction) {
 	e.Actions = actions
 }
 
 // GetMessage returns the value for the field message
-func (e *ThrottledProblem) GetMessage() string {
+func (e *ThrottledError) GetMessage() string {
 	return e.Message
 }
 
 // SetMessage sets the value for the field message
-func (e *ThrottledProblem) SetMessage(message string) {
+func (e *ThrottledError) SetMessage(message string) {
 	e.Message = message
 }
 
 // GetRetryAfterMs returns the value for the field retryAfterMs
-func (e *ThrottledProblem) GetRetryAfterMs() *int64 {
+func (e *ThrottledError) GetRetryAfterMs() *int64 {
 	return e.RetryAfterMs
 }
 
 // SetRetryAfterMs sets the value for the field retryAfterMs
-func (e *ThrottledProblem) SetRetryAfterMs(retryAfterMs *int64) {
+func (e *ThrottledError) SetRetryAfterMs(retryAfterMs *int64) {
 	e.RetryAfterMs = retryAfterMs
 }
 
 // StructPath returns StructPath
-func (e *ThrottledProblem) StructPath() clientruntime.StructPath {
-	return *localSpecularMeta.structPathThrottledProblem.Path()
+func (e *ThrottledError) StructPath() clientruntime.StructPath {
+	return *localSpecularMeta.structPathThrottledError.Path()
 }
 
 // InitializeDefaults initializes the default values in the struct
-func (e *ThrottledProblem) InitializeDefaults() {
+func (e *ThrottledError) InitializeDefaults() {
 }
 
-// throttledProblemAlias is defined to help pre and post JSON marshaling without recursive loops
-type throttledProblemAlias ThrottledProblem
+// throttledErrorAlias is defined to help pre and post JSON marshaling without recursive loops
+type throttledErrorAlias ThrottledError
 
 // UnmarshalJSON implements json.Unmarshaler
-func (e *ThrottledProblem) UnmarshalJSON(data []byte) error {
-	var alias throttledProblemAlias
+func (e *ThrottledError) UnmarshalJSON(data []byte) error {
+	var alias throttledErrorAlias
 	if err := json.Unmarshal(data, &alias); err != nil {
 		return err
 	}
-	((*ThrottledProblem)(&alias)).InitializeDefaults()
-	*e = ThrottledProblem(alias)
+	((*ThrottledError)(&alias)).InitializeDefaults()
+	*e = ThrottledError(alias)
 	return nil
 }
 
 // MarshalJSON implements json.Marshaler
-func (e ThrottledProblem) MarshalJSON() ([]byte, error) {
-	alias := throttledProblemAlias(e)
+func (e ThrottledError) MarshalJSON() ([]byte, error) {
+	alias := throttledErrorAlias(e)
 	return json.Marshal(alias)
 }
 
-// NewQuotaExceededProblem creates a new QuotaExceededProblem
-func NewQuotaExceededProblem() *QuotaExceededProblem {
-	s := &QuotaExceededProblem{}
+// NewQuotaExceededError creates a new QuotaExceededError
+func NewQuotaExceededError() *QuotaExceededError {
+	s := &QuotaExceededError{}
 	s.InitializeDefaults()
 	return s
 }
 
-// QuotaExceededProblem - Raised when a resource quota has been exceeded.
-type QuotaExceededProblem struct {
+// QuotaExceededError - Raised when a resource quota has been exceeded.
+type QuotaExceededError struct {
 	// Optional calls-to-action to help the caller (e.g. request an increase,
 	// upgrade, docs links), ordered most-specific first. Empty when none apply.
-	Actions []*ProblemAction `json:"actions,omitempty" yaml:"actions,omitempty"`
-	Message string           `json:"message,omitempty" yaml:"message,omitempty"`
+	Actions []*ErrorAction `json:"actions,omitempty" yaml:"actions,omitempty"`
+	Message string         `json:"message,omitempty" yaml:"message,omitempty"`
 }
 
 // Error implements the error interface
-func (e *QuotaExceededProblem) Error() string {
+func (e *QuotaExceededError) Error() string {
 	return e.GetMessage()
 }
 
-// Is indicates whether the given error chain contains an error of type [QuotaExceededProblem]
-func (e *QuotaExceededProblem) Is(err error) bool {
-	_, ok := err.(*QuotaExceededProblem)
+// Is indicates whether the given error chain contains an error of type [QuotaExceededError]
+func (e *QuotaExceededError) Is(err error) bool {
+	_, ok := err.(*QuotaExceededError)
 	return ok
 }
 
-// IsQuotaExceededProblem indicates whether the given error chain contains an error of type [QuotaExceededProblem]
-func IsQuotaExceededProblem(err error) bool {
-	return errors.Is(err, &QuotaExceededProblem{})
+// IsQuotaExceededError indicates whether the given error chain contains an error of type [QuotaExceededError]
+func IsQuotaExceededError(err error) bool {
+	return errors.Is(err, &QuotaExceededError{})
 }
 
 // GetActions returns the value for the field actions
-func (e *QuotaExceededProblem) GetActions() []*ProblemAction {
+func (e *QuotaExceededError) GetActions() []*ErrorAction {
 	return e.Actions
 }
 
 // SetActions sets the value for the field actions
-func (e *QuotaExceededProblem) SetActions(actions []*ProblemAction) {
+func (e *QuotaExceededError) SetActions(actions []*ErrorAction) {
 	e.Actions = actions
 }
 
 // GetMessage returns the value for the field message
-func (e *QuotaExceededProblem) GetMessage() string {
+func (e *QuotaExceededError) GetMessage() string {
 	return e.Message
 }
 
 // SetMessage sets the value for the field message
-func (e *QuotaExceededProblem) SetMessage(message string) {
+func (e *QuotaExceededError) SetMessage(message string) {
 	e.Message = message
 }
 
 // StructPath returns StructPath
-func (e *QuotaExceededProblem) StructPath() clientruntime.StructPath {
-	return *localSpecularMeta.structPathQuotaExceededProblem.Path()
+func (e *QuotaExceededError) StructPath() clientruntime.StructPath {
+	return *localSpecularMeta.structPathQuotaExceededError.Path()
 }
 
 // InitializeDefaults initializes the default values in the struct
-func (e *QuotaExceededProblem) InitializeDefaults() {
+func (e *QuotaExceededError) InitializeDefaults() {
 }
 
-// quotaExceededProblemAlias is defined to help pre and post JSON marshaling without recursive loops
-type quotaExceededProblemAlias QuotaExceededProblem
+// quotaExceededErrorAlias is defined to help pre and post JSON marshaling without recursive loops
+type quotaExceededErrorAlias QuotaExceededError
 
 // UnmarshalJSON implements json.Unmarshaler
-func (e *QuotaExceededProblem) UnmarshalJSON(data []byte) error {
-	var alias quotaExceededProblemAlias
+func (e *QuotaExceededError) UnmarshalJSON(data []byte) error {
+	var alias quotaExceededErrorAlias
 	if err := json.Unmarshal(data, &alias); err != nil {
 		return err
 	}
-	((*QuotaExceededProblem)(&alias)).InitializeDefaults()
-	*e = QuotaExceededProblem(alias)
+	((*QuotaExceededError)(&alias)).InitializeDefaults()
+	*e = QuotaExceededError(alias)
 	return nil
 }
 
 // MarshalJSON implements json.Marshaler
-func (e QuotaExceededProblem) MarshalJSON() ([]byte, error) {
-	alias := quotaExceededProblemAlias(e)
+func (e QuotaExceededError) MarshalJSON() ([]byte, error) {
+	alias := quotaExceededErrorAlias(e)
 	return json.Marshal(alias)
 }
 
@@ -419,46 +419,46 @@ var packagePath = clientruntime.ModulePathFromTrustedValues(
 
 func newSpecularPackage() (pk *clientruntime.Package, err error) {
 	pk = clientruntime.NewPackage(packagePath)
-	localSpecularMeta.structPathAccessDeniedProblem, err = pk.NewType(
-		"AccessDeniedProblem",
+	localSpecularMeta.structPathAccessDeniedError, err = pk.NewType(
+		"AccessDeniedError",
 		clientruntime.TypeBuilder(func() clientruntime.Struct {
-			return NewAccessDeniedProblem()
+			return NewAccessDeniedError()
 		}),
 	)
 	if err != nil {
 		return nil, err
 	}
-	localSpecularMeta.structPathForbiddenProblem, err = pk.NewType(
-		"ForbiddenProblem",
+	localSpecularMeta.structPathForbiddenError, err = pk.NewType(
+		"ForbiddenError",
 		clientruntime.TypeBuilder(func() clientruntime.Struct {
-			return NewForbiddenProblem()
+			return NewForbiddenError()
 		}),
 	)
 	if err != nil {
 		return nil, err
 	}
-	localSpecularMeta.structPathProblemAction, err = pk.NewType(
-		"ProblemAction",
+	localSpecularMeta.structPathErrorAction, err = pk.NewType(
+		"ErrorAction",
 		clientruntime.TypeBuilder(func() clientruntime.Struct {
-			return NewProblemAction()
+			return NewErrorAction()
 		}),
 	)
 	if err != nil {
 		return nil, err
 	}
-	localSpecularMeta.structPathThrottledProblem, err = pk.NewType(
-		"ThrottledProblem",
+	localSpecularMeta.structPathThrottledError, err = pk.NewType(
+		"ThrottledError",
 		clientruntime.TypeBuilder(func() clientruntime.Struct {
-			return NewThrottledProblem()
+			return NewThrottledError()
 		}),
 	)
 	if err != nil {
 		return nil, err
 	}
-	localSpecularMeta.structPathQuotaExceededProblem, err = pk.NewType(
-		"QuotaExceededProblem",
+	localSpecularMeta.structPathQuotaExceededError, err = pk.NewType(
+		"QuotaExceededError",
 		clientruntime.TypeBuilder(func() clientruntime.Struct {
-			return NewQuotaExceededProblem()
+			return NewQuotaExceededError()
 		}),
 	)
 	if err != nil {
@@ -482,12 +482,12 @@ func initSpecularMeta() {
 
 // SpecularMetaInfo defines metadata of the specular module
 type SpecularMetaInfo struct {
-	mod                            *clientruntime.Package
-	structPathAccessDeniedProblem  *clientruntime.StructDefinition
-	structPathForbiddenProblem     *clientruntime.StructDefinition
-	structPathProblemAction        *clientruntime.StructDefinition
-	structPathThrottledProblem     *clientruntime.StructDefinition
-	structPathQuotaExceededProblem *clientruntime.StructDefinition
+	mod                          *clientruntime.Package
+	structPathAccessDeniedError  *clientruntime.StructDefinition
+	structPathForbiddenError     *clientruntime.StructDefinition
+	structPathErrorAction        *clientruntime.StructDefinition
+	structPathThrottledError     *clientruntime.StructDefinition
+	structPathQuotaExceededError *clientruntime.StructDefinition
 }
 
 // Module returns the module definition
@@ -495,29 +495,29 @@ func (m *SpecularMetaInfo) Module() *clientruntime.Package {
 	return m.mod
 }
 
-// AccessDeniedProblemStruct allows easy access to structure
-func (m *SpecularMetaInfo) AccessDeniedProblemStruct() *clientruntime.StructDefinition {
-	return m.structPathAccessDeniedProblem
+// AccessDeniedErrorStruct allows easy access to structure
+func (m *SpecularMetaInfo) AccessDeniedErrorStruct() *clientruntime.StructDefinition {
+	return m.structPathAccessDeniedError
 }
 
-// ForbiddenProblemStruct allows easy access to structure
-func (m *SpecularMetaInfo) ForbiddenProblemStruct() *clientruntime.StructDefinition {
-	return m.structPathForbiddenProblem
+// ForbiddenErrorStruct allows easy access to structure
+func (m *SpecularMetaInfo) ForbiddenErrorStruct() *clientruntime.StructDefinition {
+	return m.structPathForbiddenError
 }
 
-// ProblemActionStruct allows easy access to structure
-func (m *SpecularMetaInfo) ProblemActionStruct() *clientruntime.StructDefinition {
-	return m.structPathProblemAction
+// ErrorActionStruct allows easy access to structure
+func (m *SpecularMetaInfo) ErrorActionStruct() *clientruntime.StructDefinition {
+	return m.structPathErrorAction
 }
 
-// ThrottledProblemStruct allows easy access to structure
-func (m *SpecularMetaInfo) ThrottledProblemStruct() *clientruntime.StructDefinition {
-	return m.structPathThrottledProblem
+// ThrottledErrorStruct allows easy access to structure
+func (m *SpecularMetaInfo) ThrottledErrorStruct() *clientruntime.StructDefinition {
+	return m.structPathThrottledError
 }
 
-// QuotaExceededProblemStruct allows easy access to structure
-func (m *SpecularMetaInfo) QuotaExceededProblemStruct() *clientruntime.StructDefinition {
-	return m.structPathQuotaExceededProblem
+// QuotaExceededErrorStruct allows easy access to structure
+func (m *SpecularMetaInfo) QuotaExceededErrorStruct() *clientruntime.StructDefinition {
+	return m.structPathQuotaExceededError
 }
 
 var localSpecularMeta *SpecularMetaInfo = &SpecularMetaInfo{}
