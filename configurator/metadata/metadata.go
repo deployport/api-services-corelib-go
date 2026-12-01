@@ -132,30 +132,30 @@ func (p *Provider) Region(ctx context.Context) (string, error) {
 	if p.region != "" {
 		return p.region, nil
 	}
-	body, err := p.get(ctx, regionPath)
+	body, contentType, err := p.get(ctx, regionPath)
 	if err != nil {
 		return "", err
 	}
 	region := strings.TrimSpace(string(body))
-	if region == "" {
-		return "", errors.New("the metadata endpoint answered no region")
+	if !isText(contentType) || region == "" || strings.ContainsAny(region, " \n<") {
+		return "", fmt.Errorf("%w: %s answered no region", ErrUnavailable, regionPath)
 	}
 	p.region = region
 	return region, nil
 }
 
 func (p *Provider) refresh(ctx context.Context) error {
-	body, err := p.get(ctx, credentialsPath)
+	body, contentType, err := p.get(ctx, credentialsPath)
 	if err != nil {
 		return err
 	}
 	var out credentialsResponse
-	if err := json.Unmarshal(body, &out); err != nil {
-		return fmt.Errorf("the metadata endpoint answered unreadable credentials: %w", err)
+	if !isJSON(contentType) || json.Unmarshal(body, &out) != nil {
+		return fmt.Errorf("%w: %s answered no credentials", ErrUnavailable, credentialsPath)
 	}
 	creds := signingv1.Credentials{KeyID: out.AccessKeyID, Secret: out.SecretAccessKey}
-	if creds.IsEmpty() {
-		return errors.New("the metadata endpoint answered no credentials")
+	if creds.KeyID == "" || creds.Secret == "" || out.ExpiresAt.IsZero() {
+		return fmt.Errorf("%w: %s answered no credentials", ErrUnavailable, credentialsPath)
 	}
 	p.creds = creds
 	p.expires = out.ExpiresAt
@@ -165,31 +165,49 @@ func (p *Provider) refresh(ctx context.Context) error {
 	return nil
 }
 
-func (p *Provider) get(ctx context.Context, path string) ([]byte, error) {
+func (p *Provider) get(ctx context.Context, path string) ([]byte, string, error) {
 	for attempt := 0; attempt < 2; attempt++ {
 		token, err := p.ensureToken(ctx)
 		if err != nil {
-			return nil, err
+			return nil, "", err
 		}
-		status, body, err := p.do(ctx, http.MethodGet, path, tokenHeader, token, requestTimeout)
+		status, contentType, body, err := p.do(ctx, http.MethodGet, path, tokenHeader, token, requestTimeout)
 		if err != nil {
-			return nil, err
+			return nil, "", err
 		}
 		switch status {
 		case http.StatusOK:
-			return body, nil
+			return body, contentType, nil
 		case http.StatusUnauthorized:
 			p.token = ""
 			continue
-		case http.StatusNotFound:
-			return nil, fmt.Errorf("%w: %s answered 404", ErrUnavailable, path)
 		}
-		if msg := strings.TrimSpace(string(body)); msg != "" {
-			return nil, errors.New(msg)
+		if msg := refusal(status, contentType, body); msg != "" {
+			return nil, "", errors.New(msg)
 		}
-		return nil, fmt.Errorf("the metadata endpoint answered %d", status)
+		return nil, "", fmt.Errorf("%w: %s answered %d", ErrUnavailable, path, status)
 	}
-	return nil, errors.New("the metadata endpoint refused its own token")
+	return nil, "", errors.New("the metadata endpoint refused its own token")
+}
+
+// refusal returns the endpoint's one-line refusal, or "" when the answer is not one.
+func refusal(status int, contentType string, body []byte) string {
+	if status != http.StatusServiceUnavailable || !isText(contentType) {
+		return ""
+	}
+	msg := strings.TrimSpace(string(body))
+	if msg == "" || strings.Contains(msg, "\n") || strings.Contains(msg, "<") {
+		return ""
+	}
+	return msg
+}
+
+func isJSON(contentType string) bool {
+	return strings.HasPrefix(contentType, "application/json")
+}
+
+func isText(contentType string) bool {
+	return strings.HasPrefix(contentType, "text/plain")
 }
 
 func (p *Provider) ensureToken(ctx context.Context) (string, error) {
@@ -198,7 +216,7 @@ func (p *Provider) ensureToken(ctx context.Context) (string, error) {
 	}
 	ttl := strconv.Itoa(int(tokenTTL / time.Second))
 	issued := time.Now()
-	status, body, err := p.do(ctx, http.MethodPut, tokenPath, tokenTTLHeader, ttl, tokenTimeout)
+	status, _, body, err := p.do(ctx, http.MethodPut, tokenPath, tokenTTLHeader, ttl, tokenTimeout)
 	if err != nil {
 		return "", fmt.Errorf("%w: %v", ErrUnavailable, err)
 	}
@@ -214,22 +232,22 @@ func (p *Provider) ensureToken(ctx context.Context) (string, error) {
 	return token, nil
 }
 
-func (p *Provider) do(ctx context.Context, method, path, header, value string, timeout time.Duration) (int, []byte, error) {
+func (p *Provider) do(ctx context.Context, method, path, header, value string, timeout time.Duration) (int, string, []byte, error) {
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, method, p.endpoint+path, nil)
 	if err != nil {
-		return 0, nil, err
+		return 0, "", nil, err
 	}
 	req.Header.Set(header, value)
 	res, err := p.client.Do(req)
 	if err != nil {
-		return 0, nil, err
+		return 0, "", nil, err
 	}
 	defer res.Body.Close()
 	body, err := io.ReadAll(io.LimitReader(res.Body, maxBody))
 	if err != nil {
-		return 0, nil, err
+		return 0, "", nil, err
 	}
-	return res.StatusCode, body, nil
+	return res.StatusCode, res.Header.Get("Content-Type"), body, nil
 }

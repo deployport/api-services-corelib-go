@@ -59,6 +59,7 @@ func (f *fakeEndpoint) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	switch r.URL.Path {
 	case credentialsPath:
+		w.Header().Set("Content-Type", "application/json")
 		f.credentials++
 		if f.revokeAfter > 0 && f.credentials == f.revokeAfter {
 			f.tokens = map[string]bool{}
@@ -70,6 +71,7 @@ func (f *fakeEndpoint) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			"expiresAt":       time.Now().Add(f.expiresIn).UTC().Format(time.RFC3339),
 		})
 	case regionPath:
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		f.regions++
 		_, _ = w.Write([]byte("region-one\n"))
 	default:
@@ -239,4 +241,37 @@ func TestDisabled(t *testing.T) {
 	assert.False(t, Disabled())
 	t.Setenv(EnvDisabled, "")
 	assert.False(t, Disabled())
+}
+
+func TestACatchAllServerIsUnavailable(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html")
+		_, _ = w.Write([]byte("<html><body>Sign in to the network</body></html>"))
+	}))
+	defer srv.Close()
+
+	_, err := NewProvider(WithEndpoint(srv.URL)).Retrieve(context.Background())
+	assert.ErrorIs(t, err, ErrUnavailable)
+}
+
+func TestACatchAllServerAnsweringJSONWithoutCredentialsIsUnavailable(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"ok":true}`))
+	}))
+	defer srv.Close()
+
+	_, err := NewProvider(WithEndpoint(srv.URL)).Retrieve(context.Background())
+	assert.ErrorIs(t, err, ErrUnavailable)
+}
+
+func TestAnHTMLErrorPageIsUnavailable(t *testing.T) {
+	fake := newFakeEndpoint()
+	fake.status = http.StatusServiceUnavailable
+	fake.body = "<html><body>Service Unavailable</body></html>"
+	srv := httptest.NewServer(fake)
+	defer srv.Close()
+
+	_, err := NewProvider(WithEndpoint(srv.URL)).Retrieve(context.Background())
+	assert.ErrorIs(t, err, ErrUnavailable)
 }

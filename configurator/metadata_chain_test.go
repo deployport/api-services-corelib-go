@@ -25,6 +25,7 @@ func metadataServer(t *testing.T) (*httptest.Server, *atomic.Int32) {
 		case "/deployport/v1/token":
 			_, _ = w.Write([]byte("tok"))
 		case "/deployport/v1/credentials":
+			w.Header().Set("Content-Type", "application/json")
 			_ = json.NewEncoder(w).Encode(map[string]any{
 				"accessKeyId":     "AKmachine",
 				"secretAccessKey": "SKmachine",
