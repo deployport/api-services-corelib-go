@@ -15,6 +15,14 @@ func NewOnSubmissionForCredentials(
 	creds signingv1.Credentials,
 	region string,
 ) sdk.OnSubmissionHandler {
+	return NewOnSubmissionForCredentialsProvider(staticCredentials(creds), region)
+}
+
+// NewOnSubmissionForCredentialsProvider returns a OnSubmissionHandler that signs the request with the provider's current credentials
+func NewOnSubmissionForCredentialsProvider(
+	provider CredentialsProvider,
+	region string,
+) sdk.OnSubmissionHandler {
 	return func(ctx context.Context, sub *sdk.Submission) error {
 		ReplaceRegionInRequest(region, sub.HTTPRequest)
 		sa := FindSignedOperationV1Annotation(sub.OperationRequest.Operation.Annotations())
@@ -27,7 +35,11 @@ func NewOnSubmissionForCredentials(
 		}
 		logger := sub.Logger
 		logger.Debug("on submission signing credentials", "operation", sub.OperationRequest.Operation.Name())
-		_, err := signingv1.SignHeaders(
+		creds, err := provider.Retrieve(ctx)
+		if err != nil {
+			return err
+		}
+		_, err = signingv1.SignHeaders(
 			logger,
 			VendorCode,
 			sig.ServiceName,

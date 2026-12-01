@@ -7,6 +7,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"go.deployport.com/api-services-corelib/configurator/metadata"
 	"go.deployport.com/api-services-corelib/configurator/signingv1"
 	"gopkg.in/yaml.v3"
 )
@@ -148,6 +149,7 @@ func TestLoadDefaultsExplicitWins(t *testing.T) {
 
 func TestLoadDefaultsRegionDefault(t *testing.T) {
 	writeConfigFiles(t, "", "") // no files
+	t.Setenv(metadata.EnvDisabled, "true")
 	var c Config
 	require.NoError(t, c.LoadDefaults())
 	assert.Equal(t, DefaultRegion, c.Region, "no source -> DefaultRegion")

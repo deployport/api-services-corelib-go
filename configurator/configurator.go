@@ -1,11 +1,26 @@
 package configurator
 
 import (
+	"context"
+	"errors"
 	"os"
+	"sync"
 
+	"go.deployport.com/api-services-corelib/configurator/metadata"
 	"go.deployport.com/api-services-corelib/configurator/signingv1"
 	sdk "go.deployport.com/specular-runtime/client"
 )
+
+// CredentialsProvider supplies the credentials each request is signed with.
+type CredentialsProvider interface {
+	Retrieve(ctx context.Context) (signingv1.Credentials, error)
+}
+
+type staticCredentials signingv1.Credentials
+
+func (s staticCredentials) Retrieve(context.Context) (signingv1.Credentials, error) {
+	return signingv1.Credentials(s), nil
+}
 
 // DefaultClientOptions returns the default options for the client
 func DefaultClientOptions(options ...sdk.Option) (sdk.Options, error) {
@@ -28,8 +43,8 @@ func DefaultClientOptions(options ...sdk.Option) (sdk.Options, error) {
 	if c.IsComplete() {
 		opts = append(
 			opts,
-			sdk.WithOnSubmission(NewOnSubmissionForCredentials(
-				*c.Credentials,
+			sdk.WithOnSubmission(NewOnSubmissionForCredentialsProvider(
+				c.credentialsProvider(),
 				c.Region,
 			)),
 		)
@@ -40,7 +55,9 @@ func DefaultClientOptions(options ...sdk.Option) (sdk.Options, error) {
 // Config is the configuration for the client
 type Config struct {
 	Credentials *signingv1.Credentials
-	Region      string
+	// CredentialsProvider is used when Credentials is empty.
+	CredentialsProvider CredentialsProvider
+	Region              string
 	// Profile is the profile name used when resolving credentials and region
 	// from the default config files. Empty means resolve via EnvProfile/DefaultProfile.
 	Profile string
@@ -57,7 +74,7 @@ type Config struct {
 
 // IsComplete checks if the configuration is complete
 func (c *Config) IsComplete() bool {
-	if c.Credentials.IsEmpty() {
+	if !c.HasCredentials() {
 		return false
 	}
 	if c.Region == "" {
@@ -66,10 +83,22 @@ func (c *Config) IsComplete() bool {
 	return true
 }
 
+// HasCredentials reports whether requests will be signed.
+func (c *Config) HasCredentials() bool {
+	return !c.Credentials.IsEmpty() || c.CredentialsProvider != nil
+}
+
+func (c *Config) credentialsProvider() CredentialsProvider {
+	if !c.Credentials.IsEmpty() {
+		return staticCredentials(*c.Credentials)
+	}
+	return c.CredentialsProvider
+}
+
 // LoadFromEnv loads the configuration from the environment variables
 // DEPLOYPORT_ACCESS_KEY_ID, DEPLOYPORT_SECRET_ACCESS_KEY and DEPLOYPORT_REGION
 func (c *Config) LoadFromEnv() {
-	if c.Credentials == nil && !c.Anonymous {
+	if c.Credentials == nil && c.CredentialsProvider == nil && !c.Anonymous {
 		tempCreds := signingv1.Credentials{}
 		if keyID := os.Getenv(EnvAccessKeyID); keyID != "" {
 			tempCreds.KeyID = keyID
@@ -90,11 +119,14 @@ func (c *Config) LoadFromEnv() {
 
 // LoadDefaults resolves configuration using the full default chain, filling
 // only values not already set explicitly: environment variables, then the
-// default config files for the resolved profile, then DefaultRegion as a last
-// resort. Explicit options always win.
+// default config files for the resolved profile, then the metadata endpoint,
+// then DefaultRegion as a last resort. Explicit options always win.
 func (c *Config) LoadDefaults() error {
 	c.LoadFromEnv()
 	if err := c.loadFromFiles(); err != nil {
+		return err
+	}
+	if err := c.loadFromMetadata(context.Background()); err != nil {
 		return err
 	}
 	if c.Region == "" {
@@ -116,7 +148,7 @@ func (c *Config) loadFromFiles() error {
 	if settingsPath == "" {
 		settingsPath = DefaultSettingsFilePath
 	}
-	if c.Credentials == nil && !c.Anonymous {
+	if c.Credentials == nil && c.CredentialsProvider == nil && !c.Anonymous {
 		credsFile, err := LoadCredentialsFile(credsPath)
 		if err != nil {
 			return err
@@ -138,6 +170,57 @@ func (c *Config) loadFromFiles() error {
 		}
 	}
 	return nil
+}
+
+func (c *Config) loadFromMetadata(ctx context.Context) error {
+	if c.Anonymous || c.HasCredentials() || metadata.Disabled() {
+		return nil
+	}
+	p := sharedMetadataProvider()
+	if _, err := p.Retrieve(ctx); err != nil {
+		if errors.Is(err, metadata.ErrUnavailable) {
+			return nil
+		}
+		return err
+	}
+	c.CredentialsProvider = p
+	if c.Region == "" {
+		region, err := p.Region(ctx)
+		if err != nil {
+			return err
+		}
+		c.Region = region
+	}
+	return nil
+}
+
+var (
+	metadataProvidersMu sync.Mutex
+	metadataProviders   = map[string]*metadata.Provider{}
+)
+
+func sharedMetadataProvider() *metadata.Provider {
+	endpoint := os.Getenv(metadata.EnvEndpoint)
+	metadataProvidersMu.Lock()
+	defer metadataProvidersMu.Unlock()
+	p, ok := metadataProviders[endpoint]
+	if !ok {
+		p = metadata.NewProvider()
+		metadataProviders[endpoint] = p
+	}
+	return p
+}
+
+// WithCredentialsProvider sets a provider read on every request.
+func WithCredentialsProvider(p CredentialsProvider) sdk.OptionFunc {
+	return func(o any) error {
+		c, ok := o.(*Config)
+		if !ok {
+			return nil
+		}
+		c.CredentialsProvider = p
+		return nil
+	}
 }
 
 // WithCredentials sets the credentials
