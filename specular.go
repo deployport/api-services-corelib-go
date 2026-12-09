@@ -263,6 +263,13 @@ func IsThrottledError(err error) bool {
 	return errors.Is(err, &ThrottledError{})
 }
 
+// HTTPStatus returns the advisory HTTP status this error is served with, as
+// declared by @specular:Status(429). It satisfies
+// [clientruntime.HTTPStatusCarrier]. The envelope stays authoritative.
+func (e *ThrottledError) HTTPStatus() int {
+	return 429
+}
+
 // GetActions returns the value for the field actions
 func (e *ThrottledError) GetActions() []*ErrorAction {
 	return e.Actions
@@ -402,6 +409,98 @@ func (e QuotaExceededError) MarshalJSON() ([]byte, error) {
 	return json.Marshal(alias)
 }
 
+// NewPlanUpgradeRequiredError creates a new PlanUpgradeRequiredError
+func NewPlanUpgradeRequiredError() *PlanUpgradeRequiredError {
+	s := &PlanUpgradeRequiredError{}
+	s.InitializeDefaults()
+	return s
+}
+
+// PlanUpgradeRequiredError - Raised when the account's plan for a service does not include what was asked.
+type PlanUpgradeRequiredError struct {
+	// Optional calls-to-action to help the caller (e.g. get the plan),
+	// ordered most-specific first. Empty when none apply.
+	Actions []*ErrorAction `json:"actions,omitempty" yaml:"actions,omitempty"`
+	Message string         `json:"message,omitempty" yaml:"message,omitempty"`
+	// The service whose plan does not include it, by its namespace.
+	Namespace string `json:"namespace,omitempty" yaml:"namespace,omitempty"`
+}
+
+// Error implements the error interface
+func (e *PlanUpgradeRequiredError) Error() string {
+	return e.GetMessage()
+}
+
+// Is indicates whether the given error chain contains an error of type [PlanUpgradeRequiredError]
+func (e *PlanUpgradeRequiredError) Is(err error) bool {
+	_, ok := err.(*PlanUpgradeRequiredError)
+	return ok
+}
+
+// IsPlanUpgradeRequiredError indicates whether the given error chain contains an error of type [PlanUpgradeRequiredError]
+func IsPlanUpgradeRequiredError(err error) bool {
+	return errors.Is(err, &PlanUpgradeRequiredError{})
+}
+
+// GetActions returns the value for the field actions
+func (e *PlanUpgradeRequiredError) GetActions() []*ErrorAction {
+	return e.Actions
+}
+
+// SetActions sets the value for the field actions
+func (e *PlanUpgradeRequiredError) SetActions(actions []*ErrorAction) {
+	e.Actions = actions
+}
+
+// GetMessage returns the value for the field message
+func (e *PlanUpgradeRequiredError) GetMessage() string {
+	return e.Message
+}
+
+// SetMessage sets the value for the field message
+func (e *PlanUpgradeRequiredError) SetMessage(message string) {
+	e.Message = message
+}
+
+// GetNamespace returns the value for the field namespace
+func (e *PlanUpgradeRequiredError) GetNamespace() string {
+	return e.Namespace
+}
+
+// SetNamespace sets the value for the field namespace
+func (e *PlanUpgradeRequiredError) SetNamespace(namespace string) {
+	e.Namespace = namespace
+}
+
+// StructPath returns StructPath
+func (e *PlanUpgradeRequiredError) StructPath() clientruntime.StructPath {
+	return *localSpecularMeta.structPathPlanUpgradeRequiredError.Path()
+}
+
+// InitializeDefaults initializes the default values in the struct
+func (e *PlanUpgradeRequiredError) InitializeDefaults() {
+}
+
+// planUpgradeRequiredErrorAlias is defined to help pre and post JSON marshaling without recursive loops
+type planUpgradeRequiredErrorAlias PlanUpgradeRequiredError
+
+// UnmarshalJSON implements json.Unmarshaler
+func (e *PlanUpgradeRequiredError) UnmarshalJSON(data []byte) error {
+	var alias planUpgradeRequiredErrorAlias
+	if err := json.Unmarshal(data, &alias); err != nil {
+		return err
+	}
+	((*PlanUpgradeRequiredError)(&alias)).InitializeDefaults()
+	*e = PlanUpgradeRequiredError(alias)
+	return nil
+}
+
+// MarshalJSON implements json.Marshaler
+func (e PlanUpgradeRequiredError) MarshalJSON() ([]byte, error) {
+	alias := planUpgradeRequiredErrorAlias(e)
+	return json.Marshal(alias)
+}
+
 // SignedOperationV1 entity
 // Marks an operation with digital signature authentication for id4ntity verification
 type SignedOperationV1 struct {
@@ -464,6 +563,15 @@ func newSpecularPackage() (pk *clientruntime.Package, err error) {
 	if err != nil {
 		return nil, err
 	}
+	localSpecularMeta.structPathPlanUpgradeRequiredError, err = pk.NewType(
+		"PlanUpgradeRequiredError",
+		clientruntime.TypeBuilder(func() clientruntime.Struct {
+			return NewPlanUpgradeRequiredError()
+		}),
+	)
+	if err != nil {
+		return nil, err
+	}
 
 	return pk, nil
 }
@@ -482,12 +590,13 @@ func initSpecularMeta() {
 
 // SpecularMetaInfo defines metadata of the specular module
 type SpecularMetaInfo struct {
-	mod                          *clientruntime.Package
-	structPathAccessDeniedError  *clientruntime.StructDefinition
-	structPathForbiddenError     *clientruntime.StructDefinition
-	structPathErrorAction        *clientruntime.StructDefinition
-	structPathThrottledError     *clientruntime.StructDefinition
-	structPathQuotaExceededError *clientruntime.StructDefinition
+	mod                                *clientruntime.Package
+	structPathAccessDeniedError        *clientruntime.StructDefinition
+	structPathForbiddenError           *clientruntime.StructDefinition
+	structPathErrorAction              *clientruntime.StructDefinition
+	structPathThrottledError           *clientruntime.StructDefinition
+	structPathQuotaExceededError       *clientruntime.StructDefinition
+	structPathPlanUpgradeRequiredError *clientruntime.StructDefinition
 }
 
 // Module returns the module definition
@@ -518,6 +627,11 @@ func (m *SpecularMetaInfo) ThrottledErrorStruct() *clientruntime.StructDefinitio
 // QuotaExceededErrorStruct allows easy access to structure
 func (m *SpecularMetaInfo) QuotaExceededErrorStruct() *clientruntime.StructDefinition {
 	return m.structPathQuotaExceededError
+}
+
+// PlanUpgradeRequiredErrorStruct allows easy access to structure
+func (m *SpecularMetaInfo) PlanUpgradeRequiredErrorStruct() *clientruntime.StructDefinition {
+	return m.structPathPlanUpgradeRequiredError
 }
 
 var localSpecularMeta *SpecularMetaInfo = &SpecularMetaInfo{}
