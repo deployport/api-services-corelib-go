@@ -81,16 +81,6 @@ func (v *signatureVerifier) Verify() error {
 	if len(credentialParts) != 5 {
 		return v.createAuthError("signature mismatch")
 	}
-	keyID := credentialParts[credentialPartKeyIDIndex]
-	v.logger.Debug("verifying signature", "keyID", keyID)
-	creds, err := v.fetcher(keyID)
-	if err != nil {
-		return err
-	}
-	if creds == nil {
-		return v.createAuthError("unknown or expired access key id")
-	}
-	v.Creds = creds
 	keyDateValue := credentialParts[credentialPartDateIndex]
 	v.logger.Debug("verifying signature", "keyDateValue", keyDateValue)
 	if keyDateValue != formatShortTime(serverDateUTC) {
@@ -111,6 +101,19 @@ func (v *signatureVerifier) Verify() error {
 	if requestCode != vendorRequestCode(v.vendorCode) {
 		return v.createAuthError("invalid request code")
 	}
+	if !strings.HasPrefix(authHeaderValues[2], signaturePartPrefix) {
+		return v.createAuthError("invalid signature")
+	}
+	keyID := credentialParts[credentialPartKeyIDIndex]
+	v.logger.Debug("verifying signature", "keyID", keyID)
+	creds, err := v.fetcher(keyID)
+	if err != nil {
+		return err
+	}
+	if creds == nil {
+		return v.createAuthError("unknown or expired access key id")
+	}
+	v.Creds = creds
 
 	signedHeadersPart := authHeaderValues[1]
 	v.logger.Debug("verifying signature", "signedHeadersPart", signedHeadersPart)
