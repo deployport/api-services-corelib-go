@@ -107,3 +107,10 @@ func TestVerifierRejectsUnknownKey(t *testing.T) {
 	require.ErrorContains(t, c.verify(c.date), "unknown or expired access key id")
 	require.Equal(t, 1, c.fetched)
 }
+
+func TestVerifierNamesTheSchemeItAccepts(t *testing.T) {
+	c := newVerifierCase(t)
+	c.replaceAuthorization(t, "MWS1-HMAC-SHA256 ", "OLD1-HMAC-SHA256 ")
+	require.EqualError(t, c.verify(c.date), "access denied, sign the request with MWS1-HMAC-SHA256")
+	require.Equal(t, 0, c.fetched)
+}

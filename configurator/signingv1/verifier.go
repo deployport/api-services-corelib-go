@@ -67,7 +67,7 @@ func (v *signatureVerifier) Verify() error {
 	expectedAuthHeaderPrefix := vendorAuthHeaderPrefix(v.vendorCode) + " "
 	v.logger.Debug("verifying signature", "expectedAuthHeader", expectedAuthHeaderPrefix)
 	if !strings.HasPrefix(credentialPart, expectedAuthHeaderPrefix) {
-		return v.createAuthError("signature mismatch")
+		return v.createAuthError("sign the request with " + vendorAuthHeaderPrefix(v.vendorCode))
 	}
 	headerWithoutPrefix := credentialPart[len(expectedAuthHeaderPrefix):]
 	v.logger.Debug("verifying signature", "headerWithoutPrefix", headerWithoutPrefix)

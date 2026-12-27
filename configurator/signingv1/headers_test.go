@@ -22,5 +22,5 @@ func TestHeaderMatcher(t *testing.T) {
 			require.False(t, hm.MatchHeader("baz"))
 		})
 	})
-	require.Equal(t, "X-Dpp-Date", vendorHeaderCanonicalNameKey("dpp", "DAtE"))
+	require.Equal(t, "X-Dp-Date", vendorHeaderCanonicalNameKey("dp", "DAtE"))
 }
