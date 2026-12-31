@@ -506,6 +506,17 @@ func (e PlanUpgradeRequiredError) MarshalJSON() ([]byte, error) {
 type SignedOperationV1 struct {
 }
 
+// RequiresPermission entity
+// Action and resource asserted against current identity permissions, can be used multiple times.
+type RequiresPermission struct {
+	// The action, with its service
+	Action string
+	// When the check runs. Absent means always
+	Condition *string
+	// The resource, with its service. Values in angle brackets are filled in on each call
+	Resource string
+}
+
 // ServiceSignatureV1 entity
 type ServiceSignatureV1 struct {
 	ServiceName string
